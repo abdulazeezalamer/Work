@@ -48,18 +48,16 @@
   $('reset').onclick = openSetup;
 
   /* ---------- الرئيسية ---------- */
-  function beads(a, b) {
-    // a الدوام و b الإجازة اللي معه: المسبحة دورة كاملة، وحبة لكل يوم
-    const n = b.end - a.start, R = 146, r = Math.min(17, (Math.PI * R) / n - 2.6);
+  function beads(p) {
+    // حبة لكل يوم من الفترة اللي أنت فيها، وآخر حبة صفرا هي يوم التبديل
+    const n = p.end - p.start + 1, R = 144, r = Math.min(21, (Math.PI * R) / n - 2.4);
     let s = '';
     for (let i = 0; i < n; i++) {
-      const d = a.start + i, t = (i / n) * 2 * Math.PI - Math.PI / 2;
-      const x = 170 + R * Math.cos(t), y = 170 + R * Math.sin(t);
-      const turn = d === a.start || d === b.start, col = turn ? 'var(--gold)' : d < b.start ? 'var(--work)' : 'var(--rest)';
-      const c = `cx="${x.toFixed(1)}" cy="${y.toFixed(1)}"`;
-      if (d === today) s += `<circle class="bead" ${c} r="${r.toFixed(1)}" fill="${col}"/><circle ${c} r="${(r + 4.5).toFixed(1)}" fill="none" stroke="var(--sand)" stroke-width="3.5"/>`;
-      else if (d < today) s += `<circle class="bead" ${c} r="${r.toFixed(1)}" fill="${col}"/>`;
-      else s += `<circle class="bead" ${c} r="${(r - 1.5).toFixed(1)}" fill="${col}" fill-opacity=".14" stroke="${col}" stroke-width="2.2"/>`;
+      const d = p.start + i, t = (i / n) * 2 * Math.PI - Math.PI / 2;
+      const c = `cx="${(170 + R * Math.cos(t)).toFixed(1)}" cy="${(170 + R * Math.sin(t)).toFixed(1)}"`;
+      if (d === p.end) s += `<circle class="b-turn" ${c} r="${r.toFixed(1)}"/>`;
+      else if (d === today) s += `<circle class="b-now" ${c} r="${(r + 1).toFixed(1)}"/><circle class="b-dot" ${c} r="${(r * 0.42).toFixed(1)}"/>`;
+      else s += `<circle class="${d < today ? 'b-past' : 'b-next'}" ${c} r="${r.toFixed(1)}"/>`;
     }
     $('beads').innerHTML = s;
   }
@@ -69,8 +67,8 @@
     form.hidden = true; $('home').hidden = false;
     const p = D.phase(cfg, today), q = D.phase(cfg, p.end), left = p.end - today;
     document.documentElement.dataset.now = p.kind;
-    document.querySelector('meta[name=theme-color]').content = p.kind === 'join' ? '#2B170E' : '#0B2A21';
-    p.kind === 'join' ? beads(p, q) : beads(D.phase(cfg, p.start - 1), p);
+    document.querySelector('meta[name=theme-color]').content = p.kind === 'join' ? '#2B0F33' : '#06302F';
+    beads(p);
 
     // العداد
     const box = document.querySelector('.count');
@@ -98,8 +96,9 @@
     $('feasts').hidden = f.length === 0;
     $('f-list').innerHTML = f.map((x) => {
       let off = 0; for (let i = 0; i < x.days; i++) off += !D.isWork(cfg, x.start + i);
-      const say = off === x.days ? '<span class="in in-leave">كله إجازة</span>' : off === 0 ? '<span class="in in-join">كله دوام</span>' : `<span class="in">${days(off)} إجازة<br><span class="in-join">${days(x.days - off)} دوام</span></span>`;
-      return `<li><span><b>${x.name}</b><small>${x.start <= today ? 'الحين' : `${weekday(x.start)} ${date(x.start)}`}</small></span>${say}</li>`;
+      const say = off === x.days ? 'كله إجازة' : off === 0 ? 'كله دوام' : `${days(off)} إجازة و${days(x.days - off)} دوام`;
+      const bar = Array.from({ length: x.days }, (_, i) => `<i class="${D.isWork(cfg, x.start + i) ? 'work' : 'rest'}"></i>`).join('');
+      return `<li><span><b>${x.name}</b><small>${x.start <= today ? 'الحين' : `${weekday(x.start)} ${date(x.start)}`}</small></span><div class="bar" aria-hidden="true">${bar}</div><p>${say}</p></li>`;
     }).join('');
 
     if (!shown) { const t = D.toDate(today); shown = [t.getUTCFullYear(), t.getUTCMonth()]; }
@@ -162,11 +161,11 @@
   /* ---------- صورة الشهر ---------- */
   $('share').onclick = async () => {
     await document.fonts.ready;
-    const C = { join: '#F0893A', leave: '#45BD86', gold: '#F4CF6A', sand: '#F6EBDC', soft: '#CDB49F', ink: '#1D0F08' };
+    const C = { join: '#FF9A3D', leave: '#4FD08F', gold: '#FFDC5E', sand: '#2B0F33', soft: '#7A5B80', ink: '#2B0F33' };
     const [first, n] = monthDays(shown), pad = lead(first), rows = Math.ceil((pad + n) / 7);
     const W = 1080, cell = 140, top = 290, H = top + rows * 130 + 130;
     const cv = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = cv.getContext('2d');
-    g.fillStyle = '#2B170E'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#FFF4E0'; g.fillRect(0, 0, W, H);
     g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle';
     const text = (s, x, y, size, color, w = 600) => { g.font = `${w} ${size}px Readex, sans-serif`; g.fillStyle = color; g.fillText(s, x, y); };
     text(`دوامي، ${MONTHS[shown[1]]} ${ar(shown[0])}`, W / 2, 110, 64, C.sand, 700);

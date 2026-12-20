@@ -1,5 +1,5 @@
 // تشتغل بدون نت: النت أول (عشان التحديث يوصل)، ولو ما فيه ناخذ المحفوظ
-const CACHE = 'dawam-2';
+const CACHE = 'dawam-3';
 const FILES = ['./', 'index.html', 'style.css', 'engine.js', 'app.js', 'font.woff2', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('dawam-') && n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });
