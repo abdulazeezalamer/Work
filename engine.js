@@ -52,6 +52,28 @@
     return { ...cfg, edits };
   }
 
+  /** لحظة الموعد بالملي ثانية: النزول الساعة tl والالتحاق الساعة tj (دقايق من نص الليل، و١٢ الظهر لو ما انحطت) */
+  const clock = (cfg, kind) => { const m = kind === 'leave' ? cfg.tl : cfg.tj; return Number.isFinite(m) ? m : 720; };
+  const moment = (cfg, day, kind) => { const t = toDate(day); return new Date(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate(), 0, clock(cfg, kind)).getTime(); };
+
+  /** الفترة الحين بالساعة: يوم النزول قبل ١٢ الظهر لسا دوام. cfg.done = يوم ضغط فيه «نزلت اليوم» أو «التحقت اليوم» فخلص قبل وقته */
+  function current(cfg, now) {
+    const day = dayOf(new Date(now));
+    let p = phase(cfg, day);
+    if (p.start === day && cfg.done !== day && now < moment(cfg, day, p.kind)) p = { ...phase(cfg, day - 1), end: day };
+    return { ...p, from: moment(cfg, p.start, p.kind), to: moment(cfg, p.end, other(p.kind)) };
+  }
+
+  /** يحرّك نهاية الفترة الحالية لتاريخ ثاني */
+  function moveEnd(cfg, p, to) {
+    if (to <= p.start) return cfg;
+    if (p.end <= cfg.date) return { ...cfg, date: to, edits: {} };
+    const edits = {};
+    for (const k in cfg.edits || {}) if (+k < p.planned) edits[k] = cfg.edits[k];
+    if (to !== p.planned) edits[p.planned] = to;
+    return { ...cfg, edits };
+  }
+
   /** الأعياد ورمضان الجايين من تقويم أم القرى (تقريبي) */
   function seasons(from) {
     let fmt;
@@ -70,5 +92,5 @@
     }
     return out;
   }
-  root.Dawam = { dayOf, toDate, iso, fromIso, phase, isWork, moveNext, startToday, seasons, other };
+  root.Dawam = { dayOf, toDate, iso, fromIso, phase, isWork, moveNext, startToday, moment, clock, current, moveEnd, seasons, other };
 })(typeof module !== 'undefined' ? module.exports : window);

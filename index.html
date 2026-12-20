@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>دوامي</title>
 <meta name="description" content="كم باقي وتنزل، وكم باقي وتلتحق">
-<meta name="theme-color" content="#2B0F33">
+<meta name="theme-color" content="#060A20">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="دوامي">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="sky" aria-hidden="true"><canvas id="stars"></canvas></div>
 <main id="app">
   <form id="setup" hidden>
     <h1>متى آخر مرة التحقت أو نزلت؟</h1>
@@ -31,45 +32,46 @@
         <label class="field">أيام الإجازة<input type="number" id="s-off" inputmode="numeric" min="1" max="90"></label>
       </div>
     </fieldset>
+    <div class="pair">
+      <label class="field">وقت النزول<input type="time" id="s-tl" required></label>
+      <label class="field">وقت الالتحاق<input type="time" id="s-tj" required></label>
+    </div>
     <button class="main">احسب</button>
     <button type="button" class="quiet" id="s-back" hidden>رجوع بدون تغيير</button>
   </form>
 
   <div id="home" hidden>
-    <section class="hero" aria-live="polite">
-      <div class="ring">
-      <svg id="beads" viewBox="0 0 340 340" aria-hidden="true"></svg>
-      <div class="count"><span id="c-a"></span><b id="c-n"></b><span id="c-b"></span></div></div>
-      <p id="today"></p>
+    <section class="hero">
+      <p id="what"></p>
+      <div class="big"><b id="n0"></b><span id="u0"></span></div>
+      <div class="clock" id="clock"></div>
+      <div class="line"><i id="fill"></i></div>
+      <p id="done"></p>
+      <button id="total" aria-label="غيّر الوحدة"></button>
     </section>
 
     <section class="dates" id="dates"></section>
-    <div class="quick"><button class="work" id="now-join">التحقت اليوم</button><button class="rest" id="now-leave">نزلت اليوم</button></div>
-    <p id="undo" aria-live="polite" hidden><span></span> <button>رجّعه مثل قبل</button></p>
 
     <section id="cal" aria-label="التقويم">
-      <header><button id="prev" aria-label="الشهر اللي قبل"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><h2 id="m-name"></h2><button id="next" aria-label="الشهر اللي بعد"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></header>
+      <header><button id="prev" aria-label="الشهر اللي قبل"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><h2><button id="m-name"></button></h2><button id="next" aria-label="الشهر اللي بعد"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></header>
       <div id="grid"></div>
-      <p class="key"><i class="work"></i>دوام <i class="rest"></i>إجازة <i class="turn"></i>تنزل أو تلتحق <i class="today"></i>اليوم</p>
-      <button class="quiet" id="share">أرسل صورة الشهر</button>
-    </section>
-
-    <section id="move"><h2>تغيّر موعدك الجاي؟</h2>
-      <div class="step"><button id="less" aria-label="قدّمه يوم">−</button><p><span id="mv-what"></span><b id="mv-date"></b><small id="mv-diff"></small></p><button id="more" aria-label="أخّره يوم">+</button></div>
-      <p class="note">كل اللي بعده ينزاح معه.</p>
-    </section>
-
-    <section id="where"><h2>أنت وين بهاليوم؟</h2>
-      <label class="field">اختر يوم<input type="date" id="ask"></label>
+      <p class="key"><i class="work"></i>دوام <i class="rest"></i>إجازة <i class="turn"></i>يوم تنزل أو تلتحق</p>
       <p id="answer" aria-live="polite"></p>
+      <button class="quiet" id="share">أرسل صورة الشهر</button>
     </section>
 
     <section id="feasts"><h2>رمضان والأعياد</h2><ul id="f-list"></ul><p class="note">التواريخ تقريبية، والأكيد على الهلال.</p></section>
 
-    <button class="quiet" id="reset">غيّر تاريخ الالتحاق أو نظام الدوام</button>
+    <section id="move"><h2>تغيّر موعدك؟</h2>
+      <div class="step"><button id="less" aria-label="قدّمه يوم">−</button><p><span id="mv-what"></span><b id="mv-date"></b><small id="mv-diff"></small></p><button id="more" aria-label="أخّره يوم">+</button></div>
+      <div class="quick"><button id="now-join">التحقت اليوم</button><button id="now-leave">نزلت اليوم</button></div>
+      <p id="undo" aria-live="polite" hidden><span></span> <button>رجّعه مثل قبل</button></p>
+      <button class="quiet" id="reset">غيّر التاريخ أو الوقت أو نظام الدوام</button>
+    </section>
   </div>
 </main>
 <script src="engine.js"></script>
+<script src="sky.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
