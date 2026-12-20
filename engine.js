@@ -39,6 +39,19 @@
     return { ...cfg, edits };
   }
 
+  /** «التحقت اليوم» أو «نزلت اليوم»: الفترة تبدأ من اليوم. لو الفرق أيام بسيطة يبقى اللي قبل بالتقويم مثل ما هو */
+  function startToday(cfg, kind, today) {
+    const p = phase(cfg, today), fresh = { ...cfg, date: today, kind, edits: {} };
+    if (p.kind === kind && p.start === today) return cfg;
+    let q = p; // الفترة اللي تنتهي اليوم
+    if (p.kind === kind) { if (p.start <= cfg.date || today - p.start > 5) return fresh; q = phase(cfg, p.start - 1); }
+    if (q.start < cfg.date || q.start >= today) return fresh;
+    const edits = {};
+    for (const k in cfg.edits || {}) if (+k < q.planned) edits[k] = cfg.edits[k];
+    if (q.planned !== today) edits[q.planned] = today;
+    return { ...cfg, edits };
+  }
+
   /** الأعياد ورمضان الجايين من تقويم أم القرى (تقريبي) */
   function seasons(from) {
     let fmt;
@@ -57,5 +70,5 @@
     }
     return out;
   }
-  root.Dawam = { dayOf, toDate, iso, fromIso, phase, isWork, moveNext, seasons, other };
+  root.Dawam = { dayOf, toDate, iso, fromIso, phase, isWork, moveNext, startToday, seasons, other };
 })(typeof module !== 'undefined' ? module.exports : window);

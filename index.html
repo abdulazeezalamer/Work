@@ -18,12 +18,12 @@
 <main id="app">
   <form id="setup" hidden>
     <h1>متى آخر مرة التحقت أو نزلت؟</h1>
-    <p>حط اليوم مرة وحدة، والباقي ينحسب لحاله. ينحفظ بجوالك بس.</p>
+    <p>حط التاريخ مرة وحدة، والباقي ينحسب لحاله. ينحفظ بجوالك بس.</p>
     <div class="pick" role="radiogroup" aria-label="وش صار بهاليوم">
       <label class="work"><input type="radio" name="kind" value="join" checked><span>التحقت</span></label>
       <label class="rest"><input type="radio" name="kind" value="leave"><span>نزلت</span></label>
     </div>
-    <label class="field">اليوم<input type="date" id="s-date" required></label>
+    <label class="field">تاريخ الالتحاق أو النزول<input type="date" id="s-date" required></label>
     <fieldset><legend>نظام دوامك</legend>
       <div class="chips" id="s-sys"></div>
       <div class="pair" id="s-own" hidden>
@@ -43,6 +43,8 @@
     <p id="today"></p>
 
     <section class="dates" id="dates"></section>
+    <div class="quick"><button class="work" id="now-join">التحقت اليوم</button><button class="rest" id="now-leave">نزلت اليوم</button></div>
+    <p id="undo" aria-live="polite" hidden><span></span> <button>رجّعه مثل قبل</button></p>
 
     <section id="cal" aria-label="التقويم">
       <header><button id="prev" aria-label="الشهر اللي قبل"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><h2 id="m-name"></h2><button id="next" aria-label="الشهر اللي بعد"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></header>

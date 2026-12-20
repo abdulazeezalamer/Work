@@ -21,7 +21,12 @@
   const form = $('setup');
   const ownShown = () => { const own = form.sys.value === 'own'; $('s-own').hidden = !own; $('s-on').required = $('s-off').required = own; };
   $('s-sys').addEventListener('change', ownShown);
+  // الضغط على «التحقت» أو «نزلت» يحط تاريخ اليوم، إلا لو اختار تاريخ بنفسه
+  let picked = false;
+  $('s-date').addEventListener('input', () => { picked = true; });
+  form.querySelector('.pick').addEventListener('click', () => { if (!picked) $('s-date').value = D.iso(today); });
   function openSetup() {
+    picked = false; $('undo').hidden = true;
     const p = cfg && D.phase(cfg, today);
     form.kind.value = p ? p.kind : 'join';
     $('s-date').value = p ? D.iso(p.start) : '';
@@ -78,6 +83,8 @@
 
     const row = (kind, d) => `<div class="${kind}"><span>${kind === 'join' ? 'تلتحق' : 'تنزل'}</span><b>${weekday(d)}</b><small>${date(d)}، بعد ${days(d - today)}</small></div>`;
     $('dates').innerHTML = row(q.kind, p.end) + row(p.kind, q.end);
+
+    for (const k of ['join', 'leave']) $(`now-${k}`).hidden = p.kind === k && p.start === today;
 
     // تغيير الموعد
     const diff = p.end - p.planned;
@@ -138,7 +145,17 @@
   }
   $('ask').addEventListener('input', ask);
 
-  const move = (by) => { cfg = D.moveNext(cfg, today, D.phase(cfg, today).end + by); save(); draw(); };
+  let before = null;
+  const now = (kind) => {
+    before = cfg; cfg = D.startToday(cfg, kind, today); save(); shown = null; draw();
+    $('undo').firstElementChild.textContent = kind === 'join' ? 'انحسب اليوم أول يوم دوام.' : 'انحسب اليوم أول يوم إجازة.';
+    $('undo').hidden = false;
+  };
+  $('now-join').onclick = () => now('join');
+  $('now-leave').onclick = () => now('leave');
+  $('undo').querySelector('button').onclick = () => { cfg = before; save(); shown = null; $('undo').hidden = true; draw(); };
+
+  const move = (by) => { $('undo').hidden = true; cfg = D.moveNext(cfg, today, D.phase(cfg, today).end + by); save(); draw(); };
   $('less').onclick = () => move(-1);
   $('more').onclick = () => move(1);
 
