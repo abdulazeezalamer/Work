@@ -42,10 +42,15 @@
 
   <div id="home" hidden>
     <section class="hero">
-      <p id="what"></p>
-      <div class="big"><b id="n0"></b><span id="u0"></span></div>
-      <div class="clock" id="clock"></div>
-      <div class="line"><i id="fill"></i></div>
+      <p id="hail" hidden></p>
+      <div class="ring">
+        <svg viewBox="0 0 340 340" aria-hidden="true"><g id="segs"></g></svg>
+        <div class="in">
+          <p id="what"></p>
+          <div class="big"><b id="n0"></b><span id="u0"></span></div>
+          <div class="clock" id="clock"></div>
+        </div>
+      </div>
       <p id="done"></p>
       <button id="total" aria-label="غيّر الوحدة"></button>
     </section>
@@ -60,7 +65,18 @@
       <button class="quiet" id="share">أرسل صورة الشهر</button>
     </section>
 
-    <section id="feasts"><h2>رمضان والأعياد</h2><ul id="f-list"></ul><p class="note">التواريخ تقريبية، والأكيد على الهلال.</p></section>
+    <section id="feasts"><h2>الأعياد والعطل</h2><ul id="f-list"></ul><p class="note">رمضان والعيدين تواريخهم تقريبية، والأكيد على الهلال.</p></section>
+
+    <section id="age"><h2>عمري</h2>
+      <form id="b-form"><label class="field">تاريخ ميلادك<input type="date" id="b-date" min="1900-01-01" required></label>
+        <p class="note">ينحفظ بجوالك بس.</p><button class="quiet">احسب عمري</button></form>
+      <div id="b-out" hidden>
+        <p id="b-age"></p><p id="b-live"></p>
+        <div id="b-next"></div>
+        <dl id="b-facts"></dl>
+        <button class="quiet" id="b-edit">غيّر تاريخ الميلاد</button>
+      </div>
+    </section>
 
     <section id="move"><h2>تغيّر موعدك؟</h2>
       <div class="step"><button id="less" aria-label="قدّمه يوم">−</button><p><span id="mv-what"></span><b id="mv-date"></b><small id="mv-diff"></small></p><button id="more" aria-label="أخّره يوم">+</button></div>

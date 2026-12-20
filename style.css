@@ -18,18 +18,22 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 
 /* العدّاد */
 .hero{min-height:max(calc(100svh - 7.5rem),33rem);padding:calc(env(safe-area-inset-top) + 1.5rem) 0 1.5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;text-shadow:0 1px 18px rgba(6,10,32,.35)}
-#what{font-size:1.35rem;font-weight:500}
+#hail{margin-bottom:1rem;font-size:1.15rem;font-weight:600}
+.ring{position:relative;width:min(100%,24rem)}
+.ring svg{display:block;width:100%}
+.seg{fill:none;stroke:rgba(255,255,255,.24)}
+.seg.on{stroke:var(--now)}
+.in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#what{font-size:1.15rem;font-weight:500}
 .big{display:flex;flex-direction:column;align-items:center}
-.big b{font-size:clamp(9rem,48vw,13.5rem);font-weight:600;line-height:1.02;letter-spacing:-.02em}
-.big span{font-size:1.7rem;font-weight:500;line-height:1.3}
-.clock{display:flex;justify-content:center;gap:1.6rem;margin-top:1.7rem}
-.clock b{display:flex;direction:ltr;justify-content:center;font-size:3rem;font-weight:500;line-height:1.15}
-.clock i{display:block;width:.72em;text-align:center;font-style:normal}
+.big b{font-size:clamp(6rem,30vw,8.2rem);font-weight:600;line-height:1.04;letter-spacing:-.02em}
+.big span{font-size:1.25rem;font-weight:500;line-height:1.3}
+.clock{display:flex;justify-content:center;gap:1.1rem;margin-top:.7rem}
+.clock b{display:flex;direction:ltr;justify-content:center;font-size:2.05rem;font-weight:500;line-height:1.15}
+.clock i{display:block;width:.7em;text-align:center;font-style:normal}
 .clock div:last-child b{color:var(--now)}
-.clock span{font-size:.95rem}
-.line{width:min(100%,20rem);height:4px;margin-top:2rem;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}
-.line i{display:block;height:100%;border-radius:2px;background:var(--now);transform:scaleX(0);transform-origin:right}
-#done{margin-top:.6rem;font-size:.98rem}
+.clock span{font-size:.85rem}
+#done{margin-top:1.3rem;font-size:1.02rem}
 #total{min-height:44px;padding:0 1rem;font-size:.98rem;font-weight:500;text-shadow:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.4);text-underline-offset:.4em}
 
 /* باقي الصفحة */
@@ -86,6 +90,17 @@ li p{font-size:.92rem;color:var(--soft)}
 #undo{margin-top:.6rem;color:var(--soft);font-size:.95rem}
 #undo button{min-height:44px;padding:0 .3rem;font-weight:600;color:var(--text);text-decoration:underline;text-underline-offset:.35em}
 
+#b-age{margin-top:.6rem;font-size:1.5rem;font-weight:600;line-height:1.45}
+#b-live{color:var(--soft);font-variant-numeric:tabular-nums}
+#b-next{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line)}
+#b-next>span{display:block;color:var(--soft);font-size:.95rem}
+#b-next b{display:block;font-size:1.15rem;font-weight:600}
+#b-next small{font-size:.95rem}
+#b-next .in-join,#b-next .in-leave{font-weight:600}
+#b-facts{margin-top:1rem;padding-top:.5rem;border-top:1px solid var(--line)}
+#b-facts div{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0}
+#b-facts dt{color:var(--soft)}#b-facts dd{margin:0;font-weight:600;text-align:end}
+
 /* الإعداد */
 #setup{padding:calc(env(safe-area-inset-top) + 7vh) 0 1rem}
 #setup>p{margin:.6rem 0 1.5rem}
@@ -104,3 +119,4 @@ legend{font-size:.95rem;margin-bottom:.4rem}
 .chips :checked+span,.main{background:var(--text);color:var(--ink)}
 .main{display:block;width:100%;min-height:58px;margin-top:1.8rem;border-radius:18px;font-size:1.2rem;font-weight:700}
 #setup .quiet{border-color:rgba(255,255,255,.3)}
+@media (max-width:360px){.big b{font-size:5rem}.big span{font-size:1.1rem}#what{font-size:1rem}.clock{gap:.8rem;margin-top:.4rem}.clock b{font-size:1.6rem}.clock span{font-size:.78rem}}

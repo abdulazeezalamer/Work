@@ -76,6 +76,11 @@
 
   /** الأعياد ورمضان الجايين من تقويم أم القرى (تقريبي) */
   function seasons(from) {
+    const out = feasts(from);
+    for (let y = toDate(from).getUTCFullYear(); ; y++) { const n = Math.round(Date.UTC(y, 0, 1) / DAY); if (n >= from) { out.push({ id: 'year', name: 'راس السنة', start: n, days: 1 }); break; } }
+    return out.sort((a, b) => a.start - b.start);
+  }
+  function feasts(from) {
     let fmt;
     try { fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { month: 'numeric', day: 'numeric', timeZone: 'UTC' }); } catch { return []; }
     if (!/umalqura/.test(fmt.resolvedOptions().calendar)) return [];
@@ -92,5 +97,29 @@
     }
     return out;
   }
-  root.Dawam = { dayOf, toDate, iso, fromIso, phase, isWork, moveNext, startToday, moment, clock, current, moveEnd, seasons, other };
+  /* ---------- العمر ---------- */
+  /** نفس اليوم بعد كم شهر (٣١ أو ٢٩ فبراير يصير آخر يوم بالشهر لو الشهر أقصر) */
+  const addMonths = (n, k) => { const d = toDate(n), y = d.getUTCFullYear(), m = d.getUTCMonth() + k, last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return Math.round(Date.UTC(y, m, Math.min(d.getUTCDate(), last)) / DAY); };
+  function hijri(n) {
+    try {
+      const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC' });
+      if (!/umalqura/.test(f.resolvedOptions().calendar)) return null;
+      const p = Object.fromEntries(f.formatToParts(toDate(n)).map((x) => [x.type, x.value]));
+      return [+p.year, +p.month, +p.day].every(Number.isFinite) ? [+p.year, +p.month, +p.day] : null;
+    } catch { return null; }
+  }
+  function age(born, today) {
+    const a = toDate(born), b = toDate(today);
+    let k = (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth();
+    if (addMonths(born, k) > today) k--;
+    const years = Math.floor(k / 12), lived = today - born, h = hijri(born), t = hijri(today);
+    return {
+      years, months: k % 12, days: today - addMonths(born, k), lived,
+      birthday: years > 0 && addMonths(born, years * 12) === today,
+      next: addMonths(born, (years + 1) * 12),
+      hijri: h && t ? t[0] - h[0] - (t[1] < h[1] || (t[1] === h[1] && t[2] < h[2]) ? 1 : 0) : null,
+      mile: (Math.floor(lived / 1000) + 1) * 1000,
+    };
+  }
+  root.Dawam = { age, dayOf, toDate, iso, fromIso, phase, isWork, moveNext, startToday, moment, clock, current, moveEnd, seasons, other };
 })(typeof module !== 'undefined' ? module.exports : window);

@@ -82,10 +82,28 @@ const day = D.fromIso($('s-date').value), kind = form.kind.value, same = cfg && 
       box.querySelectorAll('i').forEach((c, k) => { if (c.textContent !== ar(t[k])) { c.textContent = ar(t[k]); if (c.animate && !calm) c.animate([{ transform: 'translateY(-.16em)', opacity: 0.25 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' }); } });
     });
     const part = Math.min(1, Math.max(0, (now - cur.from) / (cur.to - cur.from)));
-    $('fill').style.transform = `scaleX(${part.toFixed(5)})`;
+    ring(part);
+    ageLive(now);
     set($('done'), `خلص ${ar(Math.floor(part * 100))}٪ من ${cur.kind === 'join' ? 'دوامك' : 'إجازتك'}`);
     const [size, one, few] = UNITS[unit], n = Math.floor((left * 1000) / size);
     set($('total'), `يعني ${big(n)} ${name(n, one, few)}`);
+  }
+  /** الحلقة: قطعة لكل يوم، واللي خلص ملوّن، وقطعة اليوم تتعبى مع الساعات */
+  function ring(part) {
+    const n = cur.end - cur.start, g = $('segs');
+    if (g.childElementCount !== n * 2) {
+      const R = 161, gap = Math.min(0.085, 1.6 / n), step = (2 * Math.PI) / n;
+      const at = (t) => `${(170 + R * Math.sin(t)).toFixed(2)} ${(170 - R * Math.cos(t)).toFixed(2)}`;
+      g.innerHTML = Array.from({ length: n }, (_, i) => {
+        const a = i * step + gap / 2, b = (i + 1) * step - gap / 2, d = `M${at(a)}A${R} ${R} 0 ${b - a > Math.PI ? 1 : 0} 1 ${at(b)}`;
+        return `<path class="seg" d="${d}"/><path class="seg on" d="${d}" pathLength="100"/>`;
+      }).join('');
+      g.style.strokeWidth = n > 45 ? 9 : 13;
+    }
+    g.querySelectorAll('.on').forEach((e, i) => {
+      const f = Math.min(1, Math.max(0, part * n - i)), v = `${(f * 100).toFixed(1)} 200`;
+      if (e.getAttribute('stroke-dasharray') !== v) { e.setAttribute('stroke-dasharray', v); e.style.visibility = f > 0.002 ? '' : 'hidden'; }
+    });
   }
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   $('total').onclick = () => { unit = (unit + 1) % 3; beat(); };
@@ -119,8 +137,41 @@ const day = D.fromIso($('s-date').value), kind = form.kind.value, same = cfg && 
     }).join('');
 
     if (!shown) { const t = D.toDate(today); shown = [t.getUTCFullYear(), t.getUTCMonth()]; }
-    month(); beat();
+    month(); drawAge(); beat();
   }
+
+  /* ---------- عمري ---------- */
+  const BORN = 'dawam:born';
+  let born = null;
+  try { const v = localStorage.getItem(BORN); if (/^\d{4}-\d\d-\d\d$/.test(v || '')) born = D.fromIso(v); } catch {}
+  const count = (n, one, two, few) => (n === 1 ? one : n === 2 ? two : n <= 10 ? `${ar(n)} ${few}` : `${ar(n)} ${one}`);
+  const years = (n) => count(n, 'سنة', 'سنتين', 'سنين');
+  const full = (n) => `${date(n)} ${ar(D.toDate(n).getUTCFullYear())}`;
+  function drawAge() {
+    const a = born !== null && born <= today ? D.age(born, today) : null;
+    $('b-form').hidden = !!a; $('b-out').hidden = !a; $('b-date').max = D.iso(today);
+    $('hail').hidden = !(a && a.birthday);
+    if (!a) return;
+    if (a.birthday) $('hail').textContent = `كل عام وأنت بخير! كمّلت ${years(a.years)}`;
+    const parts = [a.years && years(a.years), a.months && count(a.months, 'شهر', 'شهرين', 'شهور'), a.days && days(a.days)].filter(Boolean);
+    $('b-age').textContent = parts.join(' و') || 'أول يوم لك بالدنيا';
+    const p = D.phase(cfg, a.next), where = a.next === p.start ? (p.kind === 'join' ? 'يوم التحاقك' : 'يوم نزولك') : p.kind === 'join' ? 'بتكون بالدوام' : 'بتكون بالإجازة';
+    $('b-next').innerHTML = `<span>عيد ميلادك الجاي بعد ${days(a.next - today)}</span><b>${weekday(a.next)} ${full(a.next)}</b><small>تكمّل ${years(a.years + 1)}، و<span class="in-${p.kind}">${where}</span></small>`;
+    const f = [['انولدت يوم', weekday(born)], ['عشت', `${big(a.lived)} يوم`], [`تكمّل ${big(a.mile)} يوم`, full(born + a.mile)]];
+    if (a.hijri !== null && a.hijri > 0) f.splice(1, 0, ['عمرك بالهجري', years(a.hijri)]);
+    $('b-facts').innerHTML = f.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  }
+  function ageLive(now) {
+    if ($('b-out').hidden) return;
+    const t = new Date(now);
+    set($('b-live'), `و${ar(t.getHours())} ساعة و${ar(t.getMinutes())} دقيقة و${ar(t.getSeconds())} ثانية`);
+  }
+  $('b-form').addEventListener('submit', (e) => {
+    e.preventDefault(); born = D.fromIso($('b-date').value);
+    try { localStorage.setItem(BORN, $('b-date').value); } catch {}
+    drawAge(); ageLive(Date.now());
+  });
+  $('b-edit').onclick = () => { $('b-date').value = D.iso(born); $('b-form').hidden = false; $('b-out').hidden = true; };
 
   let asked = null;
   const monthDays = ([y, m]) => [Math.round(Date.UTC(y, m, 1) / 864e5), new Date(Date.UTC(y, m + 1, 0)).getUTCDate()];
